@@ -1,6 +1,6 @@
 # Reduchotchi
 
-A mobile-first, frameless retro pixel-art virtual pet web prototype built for rapid stakeholder playtesting on Android phones and desktop browsers.
+A mobile-first, frameless PS1/PS2-style low-poly 3D virtual pet web prototype built for rapid stakeholder playtesting on Android phones and desktop browsers.
 
 - **Live Demo (GitHub Pages):** https://n9alv.github.io/Reduchotchi/
 - **Playtest & Debug Drawer:** Append `#debug` to the URL (e.g. `https://n9alv.github.io/Reduchotchi/#debug`) or tap the gear (`⚙`) icon in the header / Settings tab.
@@ -11,14 +11,14 @@ A mobile-first, frameless retro pixel-art virtual pet web prototype built for ra
 
 1. Open the live URL in **Chrome for Android**.
 2. Tap the menu (`⋮`) → **Add to Home screen** / **Install app**.
-3. Launch **Reduchotchi** full-screen from your home screen — it caches offline via Workbox and loads without WebGL overhead.
+3. Launch **Reduchotchi** full-screen from your home screen — it caches offline via Workbox.
 
 ---
 
 ## Core Features
 
-- **Pet-First Mobile App Layout:** No plastic toy shell or scrolling landing page. The pet fills the top of the phone screen, compact stats and care buttons sit directly underneath, and **Pet / Games / Growth / Settings** live in a fixed bottom navigation bar.
-- **Crisp Retro Pixel-Art Renderer:** Original SVG pixel-grid sprites (`shapeRendering="crispEdges"`) with 2-frame stepped idle animations across 4 evolution stages (`Egg → Seedling → Bloom → Luminary`), sleep `ZZZ`, sick state, poop piles, wearables, room keepsakes, and 4 room backdrops (*Sakura*, *Neon Byte*, *Moss*, *Moon*). Zero Three.js/WebGL dependency for fast mobile startup.
+- **Pet-First Mobile App Layout:** No plastic toy shell or scrolling landing page. The interactive 3D pet diorama fills the top of the phone screen, compact stats and care buttons sit directly underneath, and **Pet / Games / Growth / Settings** live in a fixed bottom navigation bar.
+- **PS1/PS2 Low-Poly 3D Diorama (`Retro3DPetStage.tsx`):** Faceted `flatShading` 3D floating-island diorama with touch orbit controls (drag to rotate, tap to play), 3-point lighting, 4 distinct evolution models (`Egg in nest → Seedling → Bloom → Luminary`), sleep `Z`s, sick orbiting stars, poop coils, wearables, room keepsakes, and 4 diorama backdrops (*Sakura*, *Neon Byte*, *Moss*, *Moon*).
 - **Deterministic UTC Time Catch-Up:** Stats, sleep recovery, poop spawning, sickness, and incidents are calculated strictly from elapsed time (`Date.now() - lastUpdated`) on load, tab focus, and `visibilitychange`.
 - **Versioned Save Vault (`schemaVersion: 4`):** Automatic `localStorage` persistence on every mutation, `visibilitychange`, and `pagehide`, plus JSON Export (download or clipboard) and validated Import (file or paste). Backward-compatible migration handles legacy v1–v3 upstream saves.
 - **Stakeholder Playtest Drawer (`#debug`):**
@@ -48,7 +48,7 @@ npm run preview  # Serve dist/ locally
 | --- | --- | --- |
 | **Species, stages, themes, keepsakes, incidents** | `src/config/pets.ts` | Add new pet species, adjust evolution thresholds, or add room backdrops and keepsakes. |
 | **Decay rates, pacing, stakes, care effects** | `src/config/balance.ts` | Tune `PACING_PRESETS`, `STAKES_RULES`, `BASE_DECAY_PER_MINUTE`, poop/sickness rules, and `CARE_ACTION_CONFIG`. |
-| **Pixel-art sprites & animations** | `src/scene/pixelSprites.ts` & `PixelPetStage.tsx` | Edit the character-grid sprite matrices or swap behind `src/scene/PetRenderer.ts`. |
+| **3D models & diorama scenes** | `src/scene/Retro3DPetStage.tsx` | Swap or evolve the low-poly 3D pet models and island themes behind `src/scene/PetRenderer.ts`. |
 | **Deterministic simulation engine** | `src/game/progression.ts` | Pure TypeScript time catch-up (`settleTimedState`, `advanceSimulatedTime`) with zero React dependency. |
 | **Persistence boundary** | `src/persistence/SaveRepository.ts` & `LocalStorageSaveRepository.ts` | Single-file swap to move from `localStorage` to Supabase, Cloudflare D1, or Capacitor Preferences. |
 | **Browser/Capacitor wrappers** | `src/platform/device.ts` | Thin helpers for vibration, clipboard, file download, Web Audio, and notifications. |

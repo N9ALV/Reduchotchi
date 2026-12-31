@@ -205,49 +205,67 @@
     padding: 0 8px;
   }
 
-  /* Full-bleed Pixel Art Stage (NO plastic device shell) */
-  .pixel-stage {
+  /* Full-bleed PS1/PS2 Low-Poly 3D Stage (NO plastic device shell) */
+  .pet-stage-3d {
     flex: 1;
-    min-height: 220px;
+    min-height: 240px;
     position: relative;
     overflow: hidden;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
     border-bottom: 2px solid #231a26;
-    user-select: none;
+    touch-action: none;
   }
 
-  .pixel-grid-overlay {
+  .pet-stage-3d canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .stage-loading {
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #231a26;
+  }
+
+  .stage-hint {
     position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(to right, rgba(35, 26, 38, .04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(35, 26, 38, .04) 1px, transparent 1px);
-    background-size: 12px 12px;
+    left: 10px;
+    bottom: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(35, 26, 38, .48);
+    color: #fff8ea;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .04em;
     pointer-events: none;
+    z-index: 5;
   }
 
-  .pixel-scenery {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 26%;
+  .stage-fallback-3d {
     width: 100%;
-    height: auto;
-    max-height: 70%;
-    image-rendering: pixelated;
-    pointer-events: none;
+    height: 100%;
+    border: 0;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 12px;
+    cursor: pointer;
   }
 
-  .stage-floor-line {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 26%;
-    height: 3px;
-    background: rgba(35, 26, 38, .22);
-    pointer-events: none;
+  .fallback-orb {
+    width: 132px;
+    height: 132px;
+    border-radius: 44% 44% 48% 48%;
+    border: 3px solid #231a26;
+    display: grid;
+    place-items: center;
+    font-family: 'Dela Gothic One', sans-serif;
+    box-shadow: 0 10px 24px rgba(35, 26, 38, .22);
   }
 
   .stage-hud {

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
 import { useNostalgiaMusic } from './audio/chiptune'
 import { CARE_ACTION_CONFIG, PACING_PRESETS, RETURN_BRIEF_MINUTES, STAKES_RULES } from './config/balance'
 import { INCIDENT_BY_ID, THEME_BY_ID, THEMES } from './config/pets'
@@ -6,12 +6,15 @@ import { getDominantPersonality, getGrowthStage, MINUTE_MS, settleTimedState } f
 import { getStoryBondRequirement, isStoryUnlocked, STORY_EVENTS, useGameStore } from './game/store'
 import { getMood, hasCozyRunawayWarning, type CareAction, type GameSnapshot, type IncidentId, type NeedKey } from './game/types'
 import { vibrate } from './platform/device'
-import { PixelPetStage } from './scene/PixelPetStage'
 import { ActivityArcade } from './ui/ActivityArcade'
 import { FirstRunTutorial } from './ui/FirstRunTutorial'
 import { GrowthStudio } from './ui/GrowthStudio'
 import { PlaytestDrawer } from './ui/PlaytestDrawer'
 import { PocketVault } from './ui/PocketVault'
+
+const Retro3DPetStage = lazy(() => (
+  import('./scene/Retro3DPetStage').then((module) => ({ default: module.Retro3DPetStage }))
+))
 
 type AppTab = 'pet' | 'games' | 'growth' | 'settings'
 
@@ -379,36 +382,38 @@ export default function App() {
               </div>
             )}
 
-            <PixelPetStage
-              theme={theme}
-              mood={mood}
-              petName={game.petName}
-              lastAction={game.lastAction}
-              actionNonce={game.actionNonce}
-              reducedMotion={reducedMotion}
-              compact
-              active={stageActive}
-              personality={personality}
-              growthStage={growthStage.id}
-              hatched={game.hatched}
-              isSleeping={game.isSleeping}
-              isSick={game.isSick}
-              isDead={game.isDead}
-              poopCount={game.poopCount}
-              incidentId={game.activeIncident?.id ?? null}
-              wearableId={game.equippedWearable}
-              roomItemId={game.equippedRoomItem}
-              sparks={game.sparks}
-              bond={game.bond}
-              onPlay={() => {
-                if (!game.hatched) {
-                  game.hatchEgg(eggName)
-                  vibrate([18, 40, 26])
-                  return
-                }
-                care('play')
-              }}
-            />
+            <Suspense fallback={<div className="pet-stage-3d stage-loading" style={{ background: theme.sky }}>Loading 3D room…</div>}>
+              <Retro3DPetStage
+                theme={theme}
+                mood={mood}
+                petName={game.petName}
+                lastAction={game.lastAction}
+                actionNonce={game.actionNonce}
+                reducedMotion={reducedMotion}
+                compact
+                active={stageActive}
+                personality={personality}
+                growthStage={growthStage.id}
+                hatched={game.hatched}
+                isSleeping={game.isSleeping}
+                isSick={game.isSick}
+                isDead={game.isDead}
+                poopCount={game.poopCount}
+                incidentId={game.activeIncident?.id ?? null}
+                wearableId={game.equippedWearable}
+                roomItemId={game.equippedRoomItem}
+                sparks={game.sparks}
+                bond={game.bond}
+                onPlay={() => {
+                  if (!game.hatched) {
+                    game.hatchEgg(eggName)
+                    vibrate([18, 40, 26])
+                    return
+                  }
+                  care('play')
+                }}
+              />
+            </Suspense>
 
             <section className="control-deck" aria-label={game.hatched ? 'Pet stats and care actions' : 'Hatch your egg'}>
               {!game.hatched ? (
