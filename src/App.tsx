@@ -9,6 +9,7 @@ import { vibrate } from './platform/device'
 import { ActivityArcade } from './ui/ActivityArcade'
 import { FirstRunTutorial } from './ui/FirstRunTutorial'
 import { GrowthStudio } from './ui/GrowthStudio'
+import { CareIcon, HeaderIcon, NavIcon, StatIcon } from './ui/NintendoIcons'
 import { PlaytestDrawer } from './ui/PlaytestDrawer'
 import { PocketVault } from './ui/PocketVault'
 
@@ -114,13 +115,13 @@ const formatAge = (ageMinutes: number) => {
   return `${Math.floor(ageMinutes / (24 * 60))}d`
 }
 
-function StatBar({ label, glyph, value }: { label: string; glyph: string; value: number }) {
+function StatBar({ id, label, value }: { id: NeedKey; label: string; value: number }) {
   const rounded = Math.round(value)
   const tone = rounded <= 22 ? 'is-low' : rounded <= 45 ? 'is-mid' : ''
   return (
     <div className={`stat-pill ${tone}`}>
       <div className="stat-pill-top">
-        <span aria-hidden="true">{glyph}</span>
+        <StatIcon need={id} />
         <b>{label}</b>
         <strong>{rounded}</strong>
       </div>
@@ -329,7 +330,7 @@ export default function App() {
             aria-label="Toggle playtest debug drawer"
             title="Playtest Drawer (#debug)"
           >
-            ⚙
+            <HeaderIcon kind="debug" />
           </button>
           <button
             type="button"
@@ -337,7 +338,7 @@ export default function App() {
             onClick={() => setTutorialOpen(true)}
             aria-label="Open guide"
           >
-            ?
+            <HeaderIcon kind="guide" />
           </button>
           <button
             type="button"
@@ -345,7 +346,7 @@ export default function App() {
             onClick={() => void music.toggle()}
             aria-label={music.isPlaying ? 'Stop music' : 'Play music'}
           >
-            {music.isPlaying ? '♫' : '♪'}
+            <HeaderIcon kind={music.isPlaying ? 'music-on' : 'music-off'} />
           </button>
         </div>
       </header>
@@ -450,7 +451,7 @@ export default function App() {
                 <>
                   <div className="stat-grid">
                     {NEEDS.map((need) => (
-                      <StatBar key={need.id} {...need} value={game.needs[need.id]} />
+                      <StatBar key={need.id} id={need.id} label={need.label} value={game.needs[need.id]} />
                     ))}
                   </div>
 
@@ -470,25 +471,29 @@ export default function App() {
                           key={actionId}
                           type="button"
                           disabled={game.isDead}
-                          className={`care-tile ${rescuesPet || isMedicineUrgent || isCleanUrgent ? 'is-urgent' : ''} ${actionId === 'rest' && game.isSleeping ? 'is-active' : ''}`}
+                          className={`care-tile tile-${actionId} ${rescuesPet || isMedicineUrgent || isCleanUrgent ? 'is-urgent' : ''} ${actionId === 'rest' && game.isSleeping ? 'is-active' : ''}`}
                           aria-label={`${label}${rescuesPet ? ', resolves active incident' : ''}`}
                           onClick={() => care(actionId)}
                         >
                           {badge && <em className="tile-badge">{badge}</em>}
-                          <span aria-hidden="true">{action.icon}</span>
+                          <span className="tile-icon-medallion" aria-hidden="true">
+                            <CareIcon action={actionId} isSleeping={game.isSleeping} />
+                          </span>
                           <b>{label}</b>
                         </button>
                       )
                     })}
                     <button
                       type="button"
-                      className={`care-tile ${storyUnlocked ? 'is-memory-ready' : ''}`}
+                      className={`care-tile tile-story ${storyUnlocked ? 'is-memory-ready' : ''}`}
                       disabled={!story || !storyUnlocked}
                       onClick={game.openStory}
                     >
                       {storyUnlocked && <em className="tile-badge">★</em>}
-                      <span aria-hidden="true">◆</span>
-                      <b>{!story ? 'Done' : storyUnlocked ? 'Story' : `${storyRequirement}%`}</b>
+                      <span className="tile-icon-medallion" aria-hidden="true">
+                        <CareIcon action="story" />
+                      </span>
+                      <b>{!story ? 'Done' : storyUnlocked ? 'Journal' : `${storyRequirement}%`}</b>
                     </button>
                   </div>
 
@@ -545,10 +550,10 @@ export default function App() {
 
       <nav className="bottom-nav" aria-label="Primary navigation">
         {([
-          { id: 'pet', icon: '●', label: 'Pet' },
-          { id: 'games', icon: '✦', label: 'Games' },
-          { id: 'growth', icon: '♡', label: 'Growth', dot: Boolean(game.activeIncident) },
-          { id: 'settings', icon: '≡', label: 'Settings' },
+          { id: 'pet', label: 'Pet' },
+          { id: 'games', label: 'Games' },
+          { id: 'growth', label: 'Growth', dot: Boolean(game.activeIncident) },
+          { id: 'settings', label: 'Settings' },
         ] as const).map((tab) => (
           <button
             key={tab.id}
@@ -557,8 +562,8 @@ export default function App() {
             aria-current={activeTab === tab.id ? 'page' : undefined}
             onClick={() => setActiveTab(tab.id)}
           >
-            <span aria-hidden="true">
-              {tab.icon}
+            <span className="nav-icon-wrap" aria-hidden="true">
+              <NavIcon tab={tab.id} />
               {'dot' in tab && tab.dot && <i className="nav-dot" />}
             </span>
             <b>{tab.label}</b>
