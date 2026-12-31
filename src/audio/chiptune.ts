@@ -2,16 +2,26 @@ import { useCallback, useEffect, useState } from 'react'
 import { createAudioContext } from '../platform/device'
 import type { CareAction } from '../game/types'
 
-// Original pocket-console melody composed for the upstream MIT Tamagochi base.
-const MELODY = [
-  523.25, 659.25, 783.99, 0, 659.25, 587.33, 523.25, 392,
-  440, 523.25, 659.25, 0, 783.99, 659.25, 587.33, 440,
-  523.25, 587.33, 659.25, 783.99, 880, 783.99, 659.25, 0,
-  392, 440, 523.25, 659.25, 587.33, 523.25, 440, 392,
-] as const
-const BASS = [130.81, 110, 146.83, 98] as const
+/**
+ * Sparse, airy pentatonic piano/celesta phrase inspired by sunlit meadow
+ * exploration — calm breathing pauses between soft harmonic chimes.
+ */
+const AMBIENT_PHRASE: ReadonlyArray<{ note: number; harmony?: number; delayMs: number }> = [
+  { note: 523.25, delayMs: 650 },
+  { note: 659.25, harmony: 392.0, delayMs: 900 },
+  { note: 783.99, delayMs: 1450 },
+  { note: 0, delayMs: 1100 },
+  { note: 659.25, delayMs: 750 },
+  { note: 587.33, harmony: 329.63, delayMs: 1200 },
+  { note: 523.25, delayMs: 1600 },
+  { note: 0, delayMs: 1200 },
+  { note: 440.0, harmony: 293.66, delayMs: 850 },
+  { note: 587.33, delayMs: 950 },
+  { note: 659.25, delayMs: 1650 },
+  { note: 0, delayMs: 1800 },
+]
 
-class ChiptunePlayer {
+class AmbientWildPlayer {
   private context: AudioContext | null = null
   private master: GainNode | null = null
   private timer: number | null = null
@@ -27,65 +37,82 @@ class ChiptunePlayer {
       if (!ctx) return null
       this.context = ctx
       this.master = this.context.createGain()
-      this.master.gain.value = 0.72
+      this.master.gain.value = 0.65
       this.master.connect(this.context.destination)
     }
     if (this.context.state === 'suspended') await this.context.resume()
     return this.context
   }
 
-  private tone(frequency: number, duration: number, type: OscillatorType, volume: number) {
+  private chime(frequency: number, duration: number, volume: number) {
     if (!this.context || !this.master || frequency <= 0) return
     const now = this.context.currentTime
-    const oscillator = this.context.createOscillator()
-    const gain = this.context.createGain()
-    oscillator.type = type
-    oscillator.frequency.setValueAtTime(frequency, now)
-    gain.gain.setValueAtTime(0.0001, now)
-    gain.gain.exponentialRampToValueAtTime(volume, now + 0.012)
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
-    oscillator.connect(gain).connect(this.master)
-    oscillator.start(now)
-    oscillator.stop(now + duration + 0.02)
+
+    // Warm soft fundamental (sine)
+    const sine = this.context.createOscillator()
+    const sineGain = this.context.createGain()
+    sine.type = 'sine'
+    sine.frequency.setValueAtTime(frequency, now)
+    sineGain.gain.setValueAtTime(0.0001, now)
+    sineGain.gain.linearRampToValueAtTime(volume, now + 0.045)
+    sineGain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
+    sine.connect(sineGain).connect(this.master)
+    sine.start(now)
+    sine.stop(now + duration + 0.05)
+
+    // Delicate airy overtone (triangle, quiet & short)
+    const over = this.context.createOscillator()
+    const overGain = this.context.createGain()
+    over.type = 'triangle'
+    over.frequency.setValueAtTime(frequency * 2, now)
+    overGain.gain.setValueAtTime(0.0001, now)
+    overGain.gain.linearRampToValueAtTime(volume * 0.14, now + 0.025)
+    overGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.45)
+    over.connect(overGain).connect(this.master)
+    over.start(now)
+    over.stop(now + duration * 0.5)
   }
 
-  private tick = () => {
-    const note = MELODY[this.step % MELODY.length]
-    if (note) this.tone(note, 0.13, 'square', 0.032)
-    if (this.step % 4 === 0) {
-      const bass = BASS[Math.floor(this.step / 8) % BASS.length]
-      this.tone(bass, 0.24, 'triangle', 0.035)
+  private scheduleNext = () => {
+    const entry = AMBIENT_PHRASE[this.step % AMBIENT_PHRASE.length]
+    if (entry.note > 0) {
+      this.chime(entry.note, 2.2, 0.06)
+    }
+    if (entry.harmony) {
+      this.chime(entry.harmony, 2.8, 0.032)
     }
     this.step += 1
+    this.timer = window.setTimeout(this.scheduleNext, entry.delayMs)
   }
 
   async start() {
     const ctx = await this.ensureContext()
     if (!ctx || this.timer !== null) return
     this.step = 0
-    this.tick()
-    this.timer = window.setInterval(this.tick, 155)
+    this.scheduleNext()
   }
 
   stop() {
-    if (this.timer !== null) window.clearInterval(this.timer)
+    if (this.timer !== null) window.clearTimeout(this.timer)
     this.timer = null
   }
 
   async playSfx(action: CareAction) {
     const ctx = await this.ensureContext()
     if (!ctx) return
-    const frequencies: Record<CareAction, number> = {
-      feed: 330,
-      play: 523.25,
-      wash: 440,
-      rest: 261.63,
-      medicine: 587.33,
-      cuddle: 659.25,
-      explore: 783.99,
+    // Gentle pentatonic wooden/harp intervals for each action
+    const notes: Record<CareAction, readonly [number, number]> = {
+      feed: [392.0, 523.25],
+      play: [523.25, 659.25],
+      wash: [587.33, 783.99],
+      rest: [329.63, 261.63],
+      medicine: [440.0, 659.25],
+      cuddle: [523.25, 783.99],
+      explore: [659.25, 880.0],
     }
-    this.tone(frequencies[action], 0.2, action === 'explore' ? 'square' : 'sine', 0.075)
-    window.setTimeout(() => this.tone(frequencies[action] * 1.25, 0.16, 'sine', 0.05), 85)
+    const [first, second] = notes[action]
+    this.chime(first, 0.55, 0.065)
+    window.setTimeout(() => this.chime(second, 0.72, 0.05), 95)
   }
 
   dispose() {
@@ -96,7 +123,7 @@ class ChiptunePlayer {
   }
 }
 
-const player = new ChiptunePlayer()
+const player = new AmbientWildPlayer()
 
 export function useNostalgiaMusic() {
   const [isPlaying, setIsPlaying] = useState(false)

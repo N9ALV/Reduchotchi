@@ -1,6 +1,6 @@
 import type { SpeciesId } from '../config/pets'
 
-export type ThemeId = 'sakura' | 'cyber' | 'moss' | 'moon'
+export type ThemeId = 'wild' | 'sakura' | 'cyber' | 'moss' | 'moon'
 export type GameMode = 'cozy' | 'classic'
 export type PacingPreset = 'casual' | 'classic'
 export type TimeScale = 0 | 1 | 10 | 100

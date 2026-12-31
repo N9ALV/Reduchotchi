@@ -696,9 +696,183 @@ function LowPolyPet({
   )
 }
 
+/* ---------------- Subtle "Spirit of the Wild" Atmosphere Props ---------------- */
+
+function DistantHills({ skyColor, themeId, isSleeping }: { skyColor: string; themeId: string; isSleeping: boolean }) {
+  const hillColor = isSleeping
+    ? '#232b45'
+    : themeId === 'cyber'
+      ? '#231954'
+      : themeId === 'moon'
+        ? '#586299'
+        : themeId === 'sakura'
+          ? '#c7b8c9'
+          : themeId === 'moss'
+            ? '#7fa382'
+            : '#7aaea9'
+
+  return (
+    <group position={[0, -1.6, -5.6]}>
+      {[
+        [-4.6, 1.4, -0.8, 2.8, 3.0],
+        [-2.2, 1.0, -1.4, 2.4, 2.4],
+        [0.4, 1.65, -2.0, 3.2, 3.5],
+        [3.1, 1.25, -1.1, 2.6, 2.8],
+        [5.2, 0.9, -0.6, 2.2, 2.2],
+      ].map(([x, y, z, r, h], idx) => (
+        <mesh key={idx} position={[x, y, z]} rotation={[0, idx * 0.6, 0]}>
+          <coneGeometry args={[r, h, 5]} />
+          <meshStandardMaterial color={hillColor} flatShading roughness={1} fog />
+        </mesh>
+      ))}
+      {/* Subtle misty base band blending horizon into fog */}
+      <mesh position={[0, 0.35, -0.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[20, 6]} />
+        <meshBasicMaterial color={skyColor} transparent opacity={0.28} />
+      </mesh>
+    </group>
+  )
+}
+
+function WindGrass({ grassColor, reducedMotion }: { grassColor: string; reducedMotion: boolean }) {
+  const groupRef = useRef<THREE.Group>(null)
+  const tufts = useMemo(() => ([
+    [-1.72, -0.58, 0.35, 0.85],
+    [-1.52, -0.58, 0.95, 0.7],
+    [-0.95, -0.58, 1.48, 0.75],
+    [-0.18, -0.58, 1.68, 0.62],
+    [0.72, -0.58, 1.52, 0.72],
+    [1.48, -0.58, 0.98, 0.8],
+    [1.76, -0.58, 0.25, 0.68],
+    [-1.18, -0.58, -1.12, 0.9],
+    [0.12, -0.58, -1.42, 0.85],
+    [1.12, -0.58, -1.08, 0.78],
+  ] as const), [])
+
+  useFrame((state) => {
+    if (!groupRef.current || reducedMotion) return
+    const t = state.clock.elapsedTime
+    groupRef.current.children.forEach((child, i) => {
+      // Gentle sweeping meadow breeze wave across the island
+      const wave = Math.sin(t * 1.6 + tufts[i][0] * 0.9) * 0.14
+      child.rotation.z = wave + 0.04
+    })
+  })
+
+  return (
+    <group ref={groupRef}>
+      {tufts.map(([x, y, z, s], idx) => (
+        <group key={idx} position={[x, y, z]} scale={s}>
+          <mesh position={[-0.06, 0.14, 0]} rotation={[0, 0, 0.2]}>
+            <coneGeometry args={[0.045, 0.32, 3]} />
+            <meshStandardMaterial color={grassColor} flatShading roughness={0.85} />
+          </mesh>
+          <mesh position={[0.02, 0.18, 0.02]} rotation={[0.1, 0, -0.05]}>
+            <coneGeometry args={[0.05, 0.4, 3]} />
+            <meshStandardMaterial color={grassColor} flatShading roughness={0.85} />
+          </mesh>
+          <mesh position={[0.08, 0.12, -0.02]} rotation={[0, 0, -0.25]}>
+            <coneGeometry args={[0.04, 0.26, 3]} />
+            <meshStandardMaterial color={grassColor} flatShading roughness={0.85} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+function AncientWaystone({ reducedMotion, isSleeping }: { reducedMotion: boolean; isSleeping: boolean }) {
+  const glowRef = useRef<THREE.MeshStandardMaterial>(null)
+
+  useFrame((state) => {
+    if (!glowRef.current || reducedMotion) return
+    const pulse = 0.45 + Math.sin(state.clock.elapsedTime * 1.35) * 0.28
+    glowRef.current.emissiveIntensity = isSleeping ? pulse * 1.35 : pulse
+  })
+
+  return (
+    <group position={[-1.42, -0.58, -0.78]} rotation={[0, 0.42, -0.04]}>
+      {/* Mossy base plinth */}
+      <mesh castShadow receiveShadow position={[0, 0.1, 0]}>
+        <cylinderGeometry args={[0.38, 0.44, 0.2, 6]} />
+        <meshStandardMaterial color="#7d847c" flatShading roughness={0.95} />
+      </mesh>
+      {/* Weathered standing stone body */}
+      <mesh castShadow receiveShadow position={[0, 0.56, 0]}>
+        <cylinderGeometry args={[0.2, 0.28, 0.88, 6]} />
+        <meshStandardMaterial color="#919890" flatShading roughness={0.92} />
+      </mesh>
+      {/* Cap stone */}
+      <mesh castShadow position={[0, 1.04, 0]}>
+        <coneGeometry args={[0.22, 0.28, 6]} />
+        <meshStandardMaterial color="#6e8c67" flatShading roughness={0.9} />
+      </mesh>
+      {/* Subtle breathing turquoise spirit-line inlay */}
+      <mesh position={[0, 0.6, 0.23]}>
+        <boxGeometry args={[0.045, 0.42, 0.02]} />
+        <meshStandardMaterial ref={glowRef} color="#a6fff0" emissive="#5de3d2" emissiveIntensity={0.6} />
+      </mesh>
+      <mesh position={[0, 0.72, 0.23]} rotation={[0, 0, Math.PI / 4]}>
+        <boxGeometry args={[0.11, 0.11, 0.02]} />
+        <meshStandardMaterial color="#bafff4" emissive="#6ee7d8" emissiveIntensity={0.75} />
+      </mesh>
+      {/* Moss patch draped on shoulder */}
+      <mesh position={[-0.14, 0.86, 0.08]} scale={[1.1, 0.6, 0.9]}>
+        <dodecahedronGeometry args={[0.11, 0]} />
+        <meshStandardMaterial color="#649455" flatShading roughness={0.92} />
+      </mesh>
+    </group>
+  )
+}
+
 /* ---------------- Low-Poly Diorama Themes ---------------- */
 
-function DioramaProps({ theme }: { theme: ThemeDefinition }) {
+function DioramaProps({ theme, reducedMotion, isSleeping }: { theme: ThemeDefinition; reducedMotion: boolean; isSleeping: boolean }) {
+  if (theme.id === 'wild') {
+    return (
+      <group>
+        <AncientWaystone reducedMotion={reducedMotion} isSleeping={isSleeping} />
+        {/* Windswept sunlit meadow tree on the right */}
+        <group position={[1.48, -0.58, -0.72]} rotation={[0, -0.25, -0.05]}>
+          <mesh castShadow position={[0, 0.52, 0]}>
+            <cylinderGeometry args={[0.09, 0.16, 1.04, 6]} />
+            <meshStandardMaterial color="#6c523f" flatShading roughness={0.9} />
+          </mesh>
+          <mesh castShadow position={[0.08, 1.22, 0]}>
+            <icosahedronGeometry args={[0.52, 0]} />
+            <meshStandardMaterial color="#68a156" flatShading roughness={0.82} />
+          </mesh>
+          <mesh castShadow position={[-0.28, 1.08, 0.16]}>
+            <icosahedronGeometry args={[0.34, 0]} />
+            <meshStandardMaterial color="#87b863" flatShading roughness={0.82} />
+          </mesh>
+          <mesh castShadow position={[0.34, 1.15, -0.1]}>
+            <icosahedronGeometry args={[0.3, 0]} />
+            <meshStandardMaterial color="#588f4c" flatShading roughness={0.82} />
+          </mesh>
+        </group>
+        {/* Subtle wildflowers (sun-gold & sky-blue) */}
+        {[
+          [-0.88, -0.55, 0.85, '#83d1f0'],
+          [-0.72, -0.55, 1.02, '#f5d76e'],
+          [0.92, -0.55, 0.92, '#f5d76e'],
+          [1.08, -0.55, 0.72, '#83d1f0'],
+        ].map(([x, y, z, color], idx) => (
+          <group key={idx} position={[Number(x), Number(y), Number(z)]}>
+            <mesh position={[0, 0.06, 0]}>
+              <cylinderGeometry args={[0.015, 0.015, 0.12, 4]} />
+              <meshStandardMaterial color="#4e7d40" flatShading />
+            </mesh>
+            <mesh position={[0, 0.14, 0]}>
+              <dodecahedronGeometry args={[0.065, 0]} />
+              <meshStandardMaterial color={String(color)} flatShading />
+            </mesh>
+          </group>
+        ))}
+      </group>
+    )
+  }
+
   if (theme.id === 'cyber') {
     return (
       <group position={[0, -0.58, -1.05]}>
@@ -836,9 +1010,10 @@ function DioramaWorld(props: Omit<PetRendererProps, 'active' | 'petName'>) {
   } = props
 
   const shadowSize = compact ? 512 : 1024
-  const skyColor = isSleeping ? '#1b1d36' : isDead ? '#68748c' : theme.sky
-  const grassColor = isSleeping ? '#2e424a' : isDead ? '#798596' : theme.ground
-  const rimColor = isSleeping ? '#282d3d' : '#a89984'
+  const skyColor = isSleeping ? '#181e30' : isDead ? '#68748c' : theme.sky
+  const grassColor = isSleeping ? '#283d3b' : isDead ? '#798596' : theme.ground
+  const rimColor = isSleeping ? '#252c36' : theme.id === 'wild' ? '#8c8370' : '#a89984'
+  const bladeColor = isSleeping ? '#3a5751' : theme.id === 'wild' ? '#89b864' : theme.ground
 
   const pebbles = useMemo(() => ([
     [-0.95, -0.57, 0.92, 0.11],
@@ -850,18 +1025,25 @@ function DioramaWorld(props: Omit<PetRendererProps, 'active' | 'petName'>) {
   return (
     <>
       <color attach="background" args={[skyColor]} />
-      <fog attach="fog" args={[skyColor, 6.5, 14]} />
+      <fog attach="fog" args={[skyColor, 5.2, 12.2]} />
 
-      {/* PS2-era 3-point warm/cool lighting */}
-      <hemisphereLight args={[theme.glow, grassColor, isSleeping ? 0.65 : 1.7]} />
+      {/* Sunlit golden-hour key + cool sky-teal rim lighting */}
+      <hemisphereLight args={[theme.glow, grassColor, isSleeping ? 0.6 : 1.75]} />
       <directionalLight
         castShadow
-        position={[3.2, 6, 4.2]}
-        intensity={isSleeping ? 0.6 : isDead ? 1.1 : 2.3}
-        color={isSleeping ? '#9ab4ff' : '#fff7e8'}
+        position={[3.4, 6.2, 4.0]}
+        intensity={isSleeping ? 0.55 : isDead ? 1.1 : 2.35}
+        color={isSleeping ? '#9ab4ff' : theme.id === 'wild' ? '#fff1cc' : '#fff7e8'}
         shadow-mapSize={[shadowSize, shadowSize]}
       />
-      <pointLight position={[-3.2, 2.2, -1.6]} intensity={isSleeping ? 3.5 : 10} distance={9} color={theme.glow} />
+      <pointLight
+        position={[-3.2, 2.2, -1.6]}
+        intensity={isSleeping ? 4 : 11}
+        distance={10}
+        color={theme.id === 'wild' ? '#8ef0e3' : theme.glow}
+      />
+
+      <DistantHills skyColor={skyColor} themeId={theme.id} isSleeping={isSleeping} />
 
       {/* Faceted floating island diorama */}
       <mesh receiveShadow position={[0, -0.78, 0]}>
@@ -873,6 +1055,8 @@ function DioramaWorld(props: Omit<PetRendererProps, 'active' | 'petName'>) {
         <meshStandardMaterial color={rimColor} flatShading roughness={0.95} />
       </mesh>
 
+      <WindGrass grassColor={bladeColor} reducedMotion={reducedMotion} />
+
       {pebbles.map(([x, y, z, r], i) => (
         <mesh key={i} receiveShadow position={[x, y, z]} scale={[1.3, 0.55, 1]}>
           <dodecahedronGeometry args={[r, 0]} />
@@ -880,7 +1064,7 @@ function DioramaWorld(props: Omit<PetRendererProps, 'active' | 'petName'>) {
         </mesh>
       ))}
 
-      <DioramaProps theme={theme} />
+      <DioramaProps theme={theme} reducedMotion={reducedMotion} isSleeping={isSleeping} />
       <RoomKeepsake3D itemId={roomItemId} accent={theme.accent} />
       {hatched && !isDead && <Incident3D incidentId={incidentId} reducedMotion={reducedMotion} />}
 

@@ -26,7 +26,7 @@ export const SAVE_SCHEMA_VERSION = 4
 
 const MODES: readonly GameMode[] = ['cozy', 'classic']
 const PACINGS: readonly PacingPreset[] = ['casual', 'classic']
-const THEMES: readonly ThemeId[] = ['sakura', 'cyber', 'moss', 'moon']
+const THEMES: readonly ThemeId[] = ['wild', 'sakura', 'cyber', 'moss', 'moon']
 const MINI_GAMES: readonly MiniGameId[] = ['star-catch', 'memory-flip']
 const ACTIONS: readonly ActionSignal[] = [
   'feed',
@@ -86,7 +86,7 @@ export const freshSnapshot = (now = Date.now()): GameSnapshot => ({
   isDead: false,
   poopCount: 0,
   poopProgressMinutes: 0,
-  themeId: 'sakura',
+  themeId: 'wild',
   lastUpdated: now,
   lastAction: null,
   actionNonce: 0,
