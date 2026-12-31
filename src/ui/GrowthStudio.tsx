@@ -112,7 +112,7 @@ export const GrowthStudio = () => {
                 <strong>Try {titleCase(incident.action)}.</strong>
                 <small>{game.mode === 'cozy' ? `Cozy mode: ${game.petName} is safe, and the incident will wait.` : `Classic mode: ${game.petName}’s health slowly fades until you help.`}</small>
               </div>
-              <a href="#care-panel">GO TO CARE ↑</a>
+              <a href="#settings-section" onClick={(event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>BACK TO TOP ↑</a>
             </article>
           )}
 
@@ -121,7 +121,7 @@ export const GrowthStudio = () => {
               <div><p className="eyebrow">SPARK WORKSHOP</p><h3>Earned keepsakes.</h3></div>
               <strong>✦ {game.sparks}</strong>
             </div>
-            <p className="workshop-note">Device themes stay free. Arcade Sparks unlock optional keepsakes for {game.petName} and the room.</p>
+            <p className="workshop-note">Room backdrops stay free. Arcade Sparks unlock optional pixel keepsakes for {game.petName}.</p>
             <div className="keepsake-grid">
               {KEEPSAKES.map((item) => {
                 const { owned, equipped } = itemState(item.id)

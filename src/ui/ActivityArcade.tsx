@@ -12,6 +12,7 @@ const PADS = [
 
 function StarCatch({ onClose }: { onClose: () => void }) {
   const complete = useGameStore((state) => state.completeActivity)
+  const petName = useGameStore((state) => state.petName)
   const [phase, setPhase] = useState<'ready' | 'playing' | 'done'>('ready')
   const [score, setScore] = useState(0)
   const [timeLeft, setTimeLeft] = useState(12)
@@ -59,7 +60,7 @@ function StarCatch({ onClose }: { onClose: () => void }) {
       <div className="star-field">
         {phase === 'ready' && <GamePrompt icon="★" title="Quick hands, bright heart." body="You have 12 seconds. Mouse, touch, and keyboard all work." action="START ROUND" onAction={start} />}
         {phase === 'playing' && <button className="catch-star" style={{ '--star-x': `${position.x}%`, '--star-y': `${position.y}%` } as CSSProperties} onClick={catchStar} aria-label="Catch star">★</button>}
-        {phase === 'done' && <GamePrompt icon="✦" title={`${score} memories caught!`} body={`Mori earned ${Math.max(3, Math.floor(score / 2))} Sparks.`} action="PLAY AGAIN" onAction={start} />}
+        {phase === 'done' && <GamePrompt icon="✦" title={`${score} memories caught!`} body={`${petName} earned ${Math.max(3, Math.floor(score / 2))} Sparks.`} action="PLAY AGAIN" onAction={start} />}
       </div>
     </GameShell>
   )
@@ -67,6 +68,7 @@ function StarCatch({ onClose }: { onClose: () => void }) {
 
 function MemoryFlip({ onClose }: { onClose: () => void }) {
   const complete = useGameStore((state) => state.completeActivity)
+  const petName = useGameStore((state) => state.petName)
   const [phase, setPhase] = useState<'ready' | 'preview' | 'input' | 'done'>('ready')
   const [sequence, setSequence] = useState<number[]>([])
   const [picks, setPicks] = useState<number[]>([])
@@ -109,11 +111,11 @@ function MemoryFlip({ onClose }: { onClose: () => void }) {
     : {
         icon: '◇',
         title: `${picks.length} symbols remembered`,
-        body: 'The signal faded, but Mori loved trying with you.',
+        body: `The signal faded, but ${petName} loved trying with you.`,
       }
 
   return (
-    <GameShell title="Signal Memory" subtitle="Remember Mori’s five-symbol secret signal." onClose={onClose}>
+    <GameShell title="Signal Memory" subtitle={`Remember ${petName}’s five-symbol secret signal.`} onClose={onClose}>
       <div className="memory-board">
         {phase === 'ready' && <GamePrompt icon="◆" title="Watch. Remember. Repeat." body="The signal is visible for just a moment." action="SHOW SIGNAL" onAction={start} />}
         {phase === 'preview' && (
